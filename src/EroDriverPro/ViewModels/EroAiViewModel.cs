@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
 using EroDriverPro.Core;
+using EroDriverPro.Models;
 using EroDriverPro.Services;
 using Microsoft.Win32;
 
