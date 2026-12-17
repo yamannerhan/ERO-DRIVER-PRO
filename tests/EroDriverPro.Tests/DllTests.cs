@@ -25,6 +25,32 @@ public class DllTests
     }
 
     [Fact]
+    public void Parser_Imports_Ciktisini_Okur()
+    {
+        var lines = new[] { "[-] Import listing for file : C:\\Windows\\System32\\notepad.exe", "Import from module GDI32.dll :", "\t Function SetMapMode", "Import from module KERNEL32.dll :", "Import from module GDI32.dll :" };
+        var m = DependenciesParser.ParseImports(lines);
+        Assert.Equal(new[] { "GDI32.dll", "KERNEL32.dll" }, m);
+    }
+
+    [Fact]
+    public void PeImports_Notepad_Ice_Aktarmalarini_Okur()
+    {
+        var notepad = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+        if (!File.Exists(notepad)) return;
+        var imp = PeImports.Read(notepad);
+        Assert.NotEmpty(imp);
+        Assert.All(imp, i => Assert.EndsWith(".dll", i.Name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Cozumleyici_Sistem_DLLini_Bulur_Olmayani_Bulamaz()
+    {
+        var r = new DllResolver(null);
+        Assert.Equal("System32", r.Resolve("kernel32.dll", Path.GetTempPath(), PeMachine.X64).Strategy);
+        Assert.Equal("NOT_FOUND", r.Resolve("kesinlikle-yok-ero-123.dll", Path.GetTempPath(), PeMachine.X64).Strategy);
+    }
+
+    [Fact]
     public void PeReader_Gercek_DLL_Mimarisini_Okur()
     {
         Assert.True(PeReader.TryRead(typeof(object).Assembly.Location, out var info));
@@ -87,5 +113,36 @@ public class DllTests
             Assert.Equal(hash, await EroAiService.Sha256Async(Path.Combine(dir, "x.apk")));
         }
         finally { Directory.Delete(dir, true); }
+    }
+
+    [Fact, Trait("Category", "Integration")]
+    public async Task Dll_Tarayici_Eksik_Bagimliligi_Gercekten_Bulur()
+    {
+        if (!DllScanner.EngineAvailable) return;
+        var notepad = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+        var dir = Path.Combine(Path.GetTempPath(), "ero-dll-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var good = Path.Combine(dir, "saglam.exe"); File.Copy(notepad, good);
+            var bytes = File.ReadAllBytes(notepad);
+            var needle = System.Text.Encoding.ASCII.GetBytes("GDI32.dll\0");
+            int hits = 0;
+            for (int i = 0; i <= bytes.Length - needle.Length; i++)
+            {
+                bool m = true;
+                for (int j = 0; j < needle.Length && m; j++) m = bytes[i + j] == needle[j];
+                if (m) { bytes[i + 3] = (byte)'X'; hits++; }       // "GDI3X.dll": var olmayan bir DLL
+            }
+            Assert.True(hits > 0, "notepad.exe içinde GDI32.dll içe aktarma adı bulunamadı");
+            var bad = Path.Combine(dir, "bozuk.exe"); File.WriteAllBytes(bad, bytes);
+
+            var res = await new DllScanner().ScanAsync(new[] { good, bad }, null, CancellationToken.None);
+            var dump = string.Join(" | ", res.Findings.Select(f => $"{f.AffectedApp}:{f.Category}:{f.FileName}")) + " | uyarılar: " + string.Join(";", res.Errors);
+            Assert.True(res.Findings.Any(f => f.AffectedApp == "bozuk.exe" && f.Category == DllCategory.MissingDll && f.FileName.Equals("GDI3X.dll", StringComparison.OrdinalIgnoreCase)), "Eksik DLL bulunamadı. " + dump);
+            Assert.True(res.Findings.Any(f => f.AffectedApp == "saglam.exe" && f.Category == DllCategory.Healthy), "Sağlam dosya sağlam çıkmadı. " + dump);
+            Assert.DoesNotContain(res.Findings, f => f.AffectedApp == "saglam.exe" && f.Category != DllCategory.Healthy);
+        }
+        finally { try { Directory.Delete(dir, true); } catch { } }
     }
 }

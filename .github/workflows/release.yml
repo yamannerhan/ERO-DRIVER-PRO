@@ -37,26 +37,11 @@ jobs:
       - name: Yükü hazırla (EROAI dosyaları + DLL motoru + lisanslar)
         shell: pwsh
         run: ./build/prepare-payload.ps1 -PublishDir artifacts/publish
-      - name: DLL motoru denemesi (zaman aşımlı; hangi mod çalışıyor?)
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          $exe = (Resolve-Path 'artifacts/publish/tools/Dependencies/Dependencies.exe').Path
-          $target = "$env:WINDIR\System32\notepad.exe"
-          foreach ($args in @("-imports `"$target`"", "-chain -depth 1 `"$target`"", "-modules `"$target`"", "-apisets", "-knowndll")) {
-            $outf = [IO.Path]::GetTempFileName()
-            $sw = [Diagnostics.Stopwatch]::StartNew()
-            $cmd = "`"$exe`" $args < nul > `"$outf`" 2>&1"
-            $p = Start-Process cmd.exe -ArgumentList "/c", $cmd -PassThru -WindowStyle Hidden
-            if (-not $p.WaitForExit(40000)) { try { Stop-Process -Id $p.Id -Force; Get-Process Dependencies -ErrorAction SilentlyContinue | Stop-Process -Force } catch {}; $state = 'ZAMAN ASIMI' } else { $state = "cikis $($p.ExitCode)" }
-            $lines = @(Get-Content $outf -ErrorAction SilentlyContinue)
-            $head = ($lines | Select-Object -First 6) -join '%0A'
-            Write-Host "::notice title=Dependencies $($args.Replace($target,'notepad'))::$state, $([int]$sw.Elapsed.TotalSeconds) sn, $($lines.Count) satir%0A$head"
-          }
-      - name: Entegrasyon testi (restic ile gerçek yedek, doğrulama, geri yükleme)
+      - name: Entegrasyon testleri (restic yedek/geri yükleme + DLL tarayıcı)
         shell: pwsh
         run: |
           $env:ERO_RESTIC = (Resolve-Path 'artifacts/publish/tools/restic/restic.exe').Path
+          $env:ERO_DEPENDENCIES = (Resolve-Path 'artifacts/publish/tools/Dependencies/Dependencies.exe').Path
           $out = dotnet test tests/EroDriverPro.Tests/EroDriverPro.Tests.csproj -c Release --no-build --filter "Category=Integration" 2>&1 | Out-String
           Write-Host $out
           if ($LASTEXITCODE -ne 0) {

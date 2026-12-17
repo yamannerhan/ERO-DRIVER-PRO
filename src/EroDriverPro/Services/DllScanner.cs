@@ -11,7 +11,7 @@ namespace EroDriverPro.Services;
 /// <summary>Dependencies (lucasg, MIT) motorunu çalıştırır ve çıktıyı gerçek bulgulara çevirir. Hiçbir bulgu uydurulmaz.</summary>
 public sealed class DllScanner
 {
-    public static string EnginePath => Path.Combine(AppContext.BaseDirectory, "tools", "Dependencies", "Dependencies.exe");
+    public static string EnginePath => Environment.GetEnvironmentVariable("ERO_DEPENDENCIES") is { Length: > 0 } e ? e : Path.Combine(AppContext.BaseDirectory, "tools", "Dependencies", "Dependencies.exe");
     public static bool EngineAvailable => File.Exists(EnginePath);
 
     private static readonly Regex RuntimeName = new(
@@ -70,37 +70,85 @@ public sealed class DllScanner
         return new DllScanSummary(files.Count, problems, healthy, sw.Elapsed, all, errors.ToList(), capped);
     }
 
+    private Task<HashSet<string>?>? _apiTask;
+    private readonly object _apiLock = new();
+
+    private Task<HashSet<string>?> ApiSetsAsync()
+    {
+        lock (_apiLock) return _apiTask ??= LoadApiSetsAsync();
+    }
+
+    private static async Task<HashSet<string>?> LoadApiSetsAsync()
+    {
+        try
+        {
+            var lines = await RunEngineAsync(new[] { "-apisets" }, 40, CancellationToken.None);
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var l in lines) foreach (Match m in Regex.Matches(l, @"(?:api|ext)-ms-[\w\-.]+?(?=\.dll|\s|$|""|,)", RegexOptions.IgnoreCase)) set.Add(m.Value.ToLowerInvariant());
+            return set.Count >= 100 ? set : null;   // okunamazsa API set denetimi yapılmaz (yanlış alarm üretmemek için)
+        }
+        catch { return null; }
+    }
+
     private async Task AnalyzeOneAsync(string file, ConcurrentBag<DllFinding> bag, ConcurrentBag<string> errors, CancellationToken ct)
     {
         if (!PeReader.TryRead(file, out var rootInfo)) { errors.Add($"{file}: geçerli bir EXE/DLL (PE) dosyası değil."); return; }
-        var lines = await RunEngineAsync(file, ct);
-        var mods = DependenciesParser.Parse(lines);
-        if (mods.Count == 0)
+        var apiSets = await ApiSetsAsync();
+        var resolver = new DllResolver(apiSets);
+
+        // 1) Dependencies motoru: kök dosyanın içe aktarılan modülleri (birincil kaynak)
+        var rootImports = new List<PeImport>();
+        try
         {
-            errors.Add($"{file}: motor çıktısı ayrıştırılamadı. {string.Join(" ", lines.Where(l => !string.IsNullOrWhiteSpace(l)).Take(2))}");
-            return;
+            var lines = await RunEngineAsync(new[] { "-imports", file }, 40, ct);
+            foreach (var n in DependenciesParser.ParseImports(lines)) rootImports.Add(new PeImport(n, false));
         }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex) { Log.Warn("Dependencies -imports başarısız: " + file, ex); }
+        // 2) Yedek/tamamlayıcı: kendi PE okuyucum (gecikmeli yüklemeleri de ekler)
+        var own = PeImports.Read(file);
+        if (rootImports.Count == 0) rootImports = own;
+        else foreach (var d in own.Where(o => o.Delay && !rootImports.Any(r => r.Name.Equals(o.Name, StringComparison.OrdinalIgnoreCase)))) rootImports.Add(d);
 
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var local = new List<DllFinding>();
         var app = Path.GetFileName(file);
+        var appDir = Path.GetDirectoryName(file)!;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var local = new List<DllFinding>();
+        var queue = new Queue<(string Name, bool Delay, string From, int Depth)>();
+        foreach (var i in rootImports) queue.Enqueue((i.Name, i.Delay, file, 1));
+        int visited = 0;
 
-        foreach (var m in mods.Skip(1))   // ilk satır dosyanın kendisidir
+        while (queue.Count > 0 && visited < 400)
         {
-            DllFinding? f = Classify(file, app, rootInfo, m);
-            if (f is not null && seen.Add(f.Category + "|" + m.Name)) local.Add(f);
+            ct.ThrowIfCancellationRequested();
+            var (name, delay, from, depth) = queue.Dequeue();
+            if (!seen.Add(name)) continue;
+            visited++;
+            var (strategy, path) = resolver.Resolve(name, appDir, rootInfo.Machine);
+            var mod = new DepModule(name, strategy, path ?? "");
+            var f = Classify(file, app, rootInfo, mod);
+            if (f is not null)
+            {
+                if (delay) f = f with { Severity = Severity.Medium, Detail = f.Detail + " (gecikmeli yükleme: yalnızca ilgili özellik kullanıldığında gerekir)" };
+                if (found.Add(f.Category + "|" + name)) local.Add(f);
+                continue;
+            }
+            // Yalnızca uygulamaya ait (Windows dışı) modüllerin bağımlılıklarına inilir; Windows bileşenlerinin iç bağımlılıkları işletim sistemine aittir.
+            if (!string.IsNullOrEmpty(path) && depth < 4 && strategy is "ApplicationDirectory" or "PATH")
+                foreach (var child in PeImports.Read(path)) queue.Enqueue((child.Name, delay || child.Delay, path, depth + 1));
         }
 
         if (local.Count == 0)
-            bag.Add(new DllFinding(app, file, DllCategory.Healthy, Severity.Info,
-                $"{mods.Count - 1} bağımlılık çözüldü, sorun bulunmadı.", "İşlem gerekmiyor.", app));
+            bag.Add(new DllFinding(app, file, DllCategory.Healthy, Severity.Info, $"{seen.Count} bağımlılık çözümlendi, sorun bulunmadı.", "İşlem gerekmiyor.", app));
         else
-            foreach (var f in local) bag.Add(f);
+            foreach (var x in local) bag.Add(x);
     }
 
     private static DllFinding? Classify(string root, string app, PeInfo rootInfo, DepModule m)
     {
-        if (m.Strategy.Equals("NOT_FOUND", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(m.Path))
+        if (m.Strategy.Equals("ApiSetSchema", StringComparison.OrdinalIgnoreCase)) return null;
+        if (m.Strategy.Equals("NOT_FOUND", StringComparison.OrdinalIgnoreCase))
         {
             if (RuntimeName.IsMatch(m.Name))
                 return new DllFinding(m.Name, "(bulunamadı)", DllCategory.RuntimeMissing, Severity.High,
@@ -137,29 +185,30 @@ public sealed class DllScanner
         return null;
     }
 
-    private static async Task<List<string>> RunEngineAsync(string file, CancellationToken ct)
+    private static async Task<List<string>> RunEngineAsync(string[] args, int timeoutSeconds, CancellationToken ct)
     {
         Encoding enc;
         try { enc = Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage); } catch { enc = Encoding.UTF8; }
         var psi = new ProcessStartInfo(EnginePath)
         {
-            ArgumentList = { "-chain", file },
-            RedirectStandardOutput = true, RedirectStandardError = true,
+            RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
             UseShellExecute = false, CreateNoWindow = true,
             StandardOutputEncoding = enc, StandardErrorEncoding = enc,
             WorkingDirectory = Path.GetDirectoryName(EnginePath)!
         };
+        foreach (var a in args) psi.ArgumentList.Add(a);
         using var p = Process.Start(psi) ?? throw new InvalidOperationException("Dependencies başlatılamadı.");
+        try { p.StandardInput.Close(); } catch { }
         var outTask = p.StandardOutput.ReadToEndAsync();
         _ = p.StandardError.ReadToEndAsync();
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        linked.CancelAfter(TimeSpan.FromSeconds(120));
+        linked.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
         try { await p.WaitForExitAsync(linked.Token); }
         catch (OperationCanceledException)
         {
             try { p.Kill(true); } catch { }
             if (ct.IsCancellationRequested) throw;
-            throw new TimeoutException("Analiz 120 saniyede bitmedi.");
+            throw new TimeoutException($"Dependencies {timeoutSeconds} saniyede bitmedi.");
         }
         var text = await outTask;
         return text.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
