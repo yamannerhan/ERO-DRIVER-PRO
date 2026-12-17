@@ -88,7 +88,7 @@ public sealed class ScanService
         var entryLists = roots.Select(SafeTopLevel).ToArray();
         int totalEntries = Math.Max(1, entryLists.Sum(l => l.Count));
         int doneEntries = 0;
-        var opt = new EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+        var opt = new System.IO.EnumerationOptions { IgnoreInaccessible = true, RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
 
         for (int r = 0; r < roots.Length; r++)
         {
@@ -130,7 +130,7 @@ public sealed class ScanService
         try
         {
             if (!Directory.Exists(root)) return new List<string>();
-            return Directory.EnumerateFileSystemEntries(root, "*", new EnumerationOptions { IgnoreInaccessible = true }).ToList();
+            return Directory.EnumerateFileSystemEntries(root, "*", new System.IO.EnumerationOptions { IgnoreInaccessible = true }).ToList();
         }
         catch { return new List<string>(); }
     }
