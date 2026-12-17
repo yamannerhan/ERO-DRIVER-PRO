@@ -1,0 +1,51 @@
+name: Kararlı sürüm (onaylı)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Sürüm (örn. 2.0.0)'
+        required: true
+      approve:
+        description: 'Yayın onayı için ONAYLIYORUM yazın'
+        required: true
+
+env:
+  VER: ${{ inputs.version }}
+
+jobs:
+  build:
+    if: ${{ inputs.approve == 'ONAYLIYORUM' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 8.0.x }
+      - run: dotnet test tests/EroDriverPro.Tests/EroDriverPro.Tests.csproj -c Release
+      - name: Uygulamayı yayımla (self-contained)
+        run: dotnet publish src/EroDriverPro/EroDriverPro.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ env.VER }} -o artifacts/publish
+      - name: Kurulum paketini hazırla (payload.zip)
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/payload.zip -CompressionLevel Optimal
+      - name: Setup.exe üret (animasyonlu kurulum sihirbazı)
+        run: dotnet publish src/EroDriverPro.Setup/EroDriverPro.Setup.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ env.VER }} "-p:PayloadPath=${{ github.workspace }}/artifacts/payload.zip" -o artifacts/setup
+      - name: Adlandır ve SHA-256 üret
+        shell: pwsh
+        run: |
+          Move-Item artifacts/setup/EroDriverProSetup.exe artifacts/ERO-DRIVER-PRO-Setup.exe
+          (Get-FileHash artifacts/ERO-DRIVER-PRO-Setup.exe -Algorithm SHA256).Hash | Out-File artifacts/ERO-DRIVER-PRO-Setup.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with: { name: release, path: artifacts/ERO-DRIVER-PRO-Setup.exe* }
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    # Depo ayarlarında "production" ortamına zorunlu onaylayıcı ekleyin: ikinci, açık onay kapısı.
+    environment: production
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: release, path: artifacts }
+      - name: GitHub Release oluştur
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: gh release create "v${{ inputs.version }}" artifacts/* --title "ERO DRIVER PRO v${{ inputs.version }}" --notes-file CHANGELOG.md

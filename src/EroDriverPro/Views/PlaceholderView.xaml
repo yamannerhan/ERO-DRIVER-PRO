@@ -1,0 +1,18 @@
+<UserControl x:Class="EroDriverPro.Views.PlaceholderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Style="{StaticResource Page}">
+    <Border Style="{StaticResource Card}" BorderBrush="{StaticResource GoldSolidBrush}">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
+            <TextBlock Text="{Binding Icon}" FontSize="64" HorizontalAlignment="Center" FontFamily="Segoe UI Symbol, Segoe UI Emoji" Foreground="{StaticResource GoldTextBrush}"/>
+            <TextBlock Text="{Binding Title}" FontSize="30" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource GoldBrush}" HorizontalAlignment="Center" Margin="0,10,0,6"/>
+            <TextBlock Text="{Binding Description}" FontSize="16" TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
+            <Border CornerRadius="14" BorderBrush="{StaticResource PurpleBrush}" BorderThickness="1" Padding="14,4" Margin="0,18,0,0" HorizontalAlignment="Center">
+                <TextBlock FontSize="14" Foreground="{StaticResource TextBrush}">
+                    <Run Text="Bu modül henüz yazılmadı — planlanan aşama:"/>
+                    <Run Text="{Binding Phase, Mode=OneWay}" FontWeight="Bold" Foreground="{StaticResource GoldTextBrush}"/>
+                </TextBlock>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

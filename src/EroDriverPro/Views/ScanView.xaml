@@ -1,0 +1,104 @@
+<UserControl x:Class="EroDriverPro.Views.ScanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:EroDriverPro.Controls"
+             Style="{StaticResource Page}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="230"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,10" Padding="24,14" BorderBrush="{StaticResource GoldSolidBrush}">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" FontSize="32" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource GoldBrush}"/>
+                <TextBlock Text="{Binding Subtitle}" FontSize="15" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,5,0" Padding="10">
+                <Grid Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}}" MaxHeight="300">
+                    <c:ScanRing Progress="{Binding Progress}"/>
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="SİSTEM TARAMASI" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding PercentText}" FontSize="42" FontWeight="Black" Foreground="{StaticResource GoldTextBrush}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="5,0">
+                <ItemsControl ItemsSource="{Binding Stages}" VerticalAlignment="Center">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="#2A2418" BorderThickness="0,0,0,1" Padding="0,7">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition Width="36"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource StateIcon}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Icon}" FontSize="19" FontFamily="Segoe UI Symbol, Segoe UI Emoji" VerticalAlignment="Center" Foreground="{StaticResource GoldTextBrush}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="15" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding StatusText}" FontSize="14" Style="{StaticResource StateText}"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}" Margin="5,0,0,0">
+                <StackPanel VerticalAlignment="Center">
+                    <Grid>
+                        <TextBlock Text="Tarama İlerlemesi" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding PercentText}" FontSize="24" FontWeight="Bold" HorizontalAlignment="Right" Foreground="{StaticResource GoldTextBrush}"/>
+                    </Grid>
+                    <ProgressBar Style="{StaticResource GoldProgress}" Value="{Binding ProgressPercent, Mode=OneWay}" Margin="0,10,0,14"/>
+                    <Grid Margin="0,3"><TextBlock Text="⛁  Taranan Öğeler:" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding ItemsText}" HorizontalAlignment="Right" FontWeight="SemiBold"/></Grid>
+                    <Grid Margin="0,3"><TextBlock Text="⧗  Kalan Süre:" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding RemainingText}" HorizontalAlignment="Right" FontWeight="SemiBold"/></Grid>
+                    <Grid Margin="0,3"><TextBlock Text="◔  Tarama Hızı:" Foreground="{StaticResource MutedBrush}"/><TextBlock Text="{Binding RateText}" HorizontalAlignment="Right" FontWeight="SemiBold"/></Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <UniformGrid Grid.Row="2" Rows="1" Margin="0,0,0,10">
+            <Border Style="{StaticResource Card}" Margin="0,0,5,0">
+                <StackPanel>
+                    <Grid><TextBlock Text="🧩  Sürücü Durumu" FontSize="17" FontWeight="Bold"/><TextBlock Text="{Binding DriverTotal}" HorizontalAlignment="Right" Foreground="{StaticResource GoldTextBrush}"/></Grid>
+                    <Grid Margin="0,8,0,0"><TextBlock Text="⚠  Hatalı Aygıt"/><TextBlock Text="{Binding DriverFailed}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{StaticResource RedBrush}"/></Grid>
+                    <Grid Margin="0,6,0,0"><TextBlock Text="⚠  Eksik Sürücü"/><TextBlock Text="{Binding DriverMissing}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{StaticResource AmberBrush}"/></Grid>
+                    <Grid Margin="0,6,0,0"><TextBlock Text="✔  Sorunsuz Aygıt"/><TextBlock Text="{Binding DriverOk}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{StaticResource GreenBrush}"/></Grid>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="5,0">
+                <StackPanel>
+                    <Grid><TextBlock Text="&lt;/&gt;  DLL Analizi" FontSize="17" FontWeight="Bold"/></Grid>
+                    <TextBlock Text="DLL analizi henüz yazılmadı (Aşama 3). Sahte sonuç gösterilmez." TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="5,0,0,0">
+                <StackPanel>
+                    <Grid><TextBlock Text="🧹  PC Temizliği" FontSize="17" FontWeight="Bold"/><TextBlock Text="{Binding CleanBadge}" HorizontalAlignment="Right" Foreground="{StaticResource GreenBrush}"/></Grid>
+                    <Grid Margin="0,8,0,0"><TextBlock Text="Geçici Dosyalar (Kullanıcı)"/><TextBlock Text="{Binding UserTemp}" HorizontalAlignment="Right" FontWeight="SemiBold"/></Grid>
+                    <Grid Margin="0,6,0,0"><TextBlock Text="Geçici Dosyalar (Windows)"/><TextBlock Text="{Binding WinTemp}" HorizontalAlignment="Right" FontWeight="SemiBold"/></Grid>
+                    <Grid Margin="0,6,0,0"><TextBlock Text="Windows Update Önbelleği"/><TextBlock Text="{Binding WuCache}" HorizontalAlignment="Right" FontWeight="SemiBold"/></Grid>
+                    <TextBlock Text="{Binding CleanTotal}" Foreground="{StaticResource GreenBrush}" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <UniformGrid Grid.Row="3" Rows="1">
+            <Button Style="{StaticResource PillButton}" Tag="{StaticResource GoldSolidBrush}" Height="62" Margin="0,0,8,0" Command="{Binding ToggleScanCommand}">
+                <TextBlock Text="{Binding ScanButtonText}" Foreground="{StaticResource GoldTextBrush}"/>
+            </Button>
+            <Button Style="{StaticResource PillButton}" Tag="{StaticResource GreenBrush}" Height="62" Margin="8,0" IsEnabled="False" ToolTip="Onarım Aşama 2–3'te eklenecek">
+                <TextBlock Text="HEPSİNİ ONAR" Foreground="{StaticResource GreenBrush}"/>
+            </Button>
+            <Button Style="{StaticResource PillButton}" Tag="{StaticResource PurpleBrush}" Height="62" Margin="8,0,0,0" IsEnabled="False" ToolTip="Optimizasyon Aşama 5'te eklenecek">
+                <TextBlock Text="ŞİMDİ OPTİMİZE ET" Foreground="{StaticResource PurpleBrush}"/>
+            </Button>
+        </UniformGrid>
+    </Grid>
+</UserControl>

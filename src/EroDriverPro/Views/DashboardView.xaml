@@ -1,0 +1,155 @@
+<UserControl x:Class="EroDriverPro.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:EroDriverPro.Controls"
+             Style="{StaticResource Page}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="250"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Karşılama -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,10" Padding="24,14" BorderBrush="{StaticResource GoldSolidBrush}">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="ERO DRIVER PRO'ya Hoş Geldin!" FontSize="34" FontWeight="Bold" FontStyle="Italic" Foreground="{StaticResource GoldBrush}"/>
+                    <TextBlock Text="Sistemini tara, güncelle, temizle ve maksimum performansa çıkar." FontSize="16"/>
+                </StackPanel>
+                <TextBlock Text="E" FontSize="110" FontWeight="Black" FontStyle="Italic" Foreground="{StaticResource GoldBrush}" Opacity="0.22" HorizontalAlignment="Right" Margin="0,-40,30,-40"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="1.3*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+
+            <!-- Sistem sağlığı -->
+            <Border Style="{StaticResource Card}" Margin="0,0,5,0">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MinWidth="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid Margin="0,0,14,0" Width="{Binding ActualHeight, RelativeSource={RelativeSource Self}}" MaxHeight="290">
+                        <c:ScanRing AlwaysLit="True"/>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding RingTitle}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="{Binding RingSub}" FontSize="17" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <TextBlock Text="♥  Sistem Sağlığı" FontSize="22" FontWeight="Bold" Margin="0,0,0,8"/>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border CornerRadius="20" BorderBrush="{StaticResource GreenBrush}" BorderThickness="1.5" Background="{StaticResource GreenCardBrush}" Padding="16,6" VerticalAlignment="Center" Margin="0,0,14,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding HealthText}" FontSize="44" FontWeight="Black" Foreground="{StaticResource GreenBrush}" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding HealthLabel}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource GreenBrush}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl Grid.Column="1" ItemsSource="{Binding Checks}" VerticalAlignment="Center">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,3">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <TextBlock Style="{StaticResource StateIcon}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                        <Button Grid.Row="2" Style="{StaticResource GoldButton}" Height="52" Margin="0,8,0,0" Command="{Binding ScanCommand}" Content="🔍  SİSTEMİ TARA"/>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Donanım bilgileri -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Margin="5,0,0,0">
+                <StackPanel>
+                    <TextBlock Text="🖥  Sistem Donanım Bilgileri" FontSize="20" FontWeight="Bold" Margin="0,0,0,8"/>
+                    <ItemsControl ItemsSource="{Binding Hardware}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#2A2418" BorderThickness="0,0,0,1" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="40"/><ColumnDefinition Width="92"/><ColumnDefinition Width="*"/><ColumnDefinition Width="52"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Icon}" FontSize="22" FontFamily="Segoe UI Symbol, Segoe UI Emoji" Foreground="{StaticResource GoldTextBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Detail}" FontSize="13.5" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Detail2}" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                                        </StackPanel>
+                                        <Grid Grid.Column="3" Width="44" Height="44">
+                                            <c:ArcGauge Value="{Binding Percent}"/>
+                                            <TextBlock Text="{Binding PercentText}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Durum kartları -->
+        <UniformGrid Grid.Row="2" Rows="1" Margin="0,0,0,10">
+            <Button Style="{StaticResource TileButton}" Tag="{StaticResource GreenBrush}" Background="{StaticResource GreenCardBrush}" Margin="0,0,5,0" Padding="14,10" Command="{Binding NavigateCommand}" CommandParameter="drivers">
+                <StackPanel>
+                    <TextBlock Text="🧩  Sürücü Durumu" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding DriverBadge}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource GreenBrush}" Margin="0,4"/>
+                    <TextBlock Text="{Binding DriverLine1}" FontSize="12.5"/>
+                    <TextBlock Text="{Binding DriverLine2}" FontSize="12.5" Foreground="{StaticResource AmberBrush}"/>
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource TileButton}" Tag="{StaticResource PurpleBrush}" Background="{StaticResource PurpleCardBrush}" Margin="5,0" Padding="14,10" Command="{Binding NavigateCommand}" CommandParameter="cleanup">
+                <StackPanel>
+                    <TextBlock Text="🧹  PC Bakımı" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="Ölçüldü" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PurpleBrush}" Margin="0,4"/>
+                    <TextBlock Text="{Binding CleanLine1}" FontSize="12.5"/>
+                    <TextBlock Text="{Binding CleanLine2}" FontSize="12.5" Foreground="{StaticResource MutedBrush}"/>
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource TileButton}" Tag="{StaticResource GoldSolidBrush}" Background="{StaticResource GoldCardBrush}" Margin="5,0" Padding="14,10" Command="{Binding NavigateCommand}" CommandParameter="dll">
+                <StackPanel>
+                    <TextBlock Text="&lt;/&gt;  DLL Durumu" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="Yakında" FontSize="16" FontWeight="Bold" Foreground="{StaticResource GoldTextBrush}" Margin="0,4"/>
+                    <TextBlock Text="DLL analizi Aşama 3'te eklenecek" FontSize="12.5" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock Text=" " FontSize="12.5"/>
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource TileButton}" Tag="{StaticResource PurpleBrush}" Background="{StaticResource PurpleCardBrush}" Margin="5,0,0,0" Padding="14,10" Command="{Binding NavigateCommand}" CommandParameter="game">
+                <StackPanel>
+                    <TextBlock Text="🎮  Oyun Modu" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="Yakında" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PurpleBrush}" Margin="0,4"/>
+                    <TextBlock Text="Oyun profilleri Aşama 5'te eklenecek" FontSize="12.5" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock Text=" " FontSize="12.5"/>
+                </StackPanel>
+            </Button>
+        </UniformGrid>
+
+        <!-- Hızlı işlemler -->
+        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="12,10">
+            <StackPanel>
+                <TextBlock Text="⚡  Hızlı İşlemler" FontSize="17" FontWeight="Bold" Margin="0,0,0,8"/>
+                <UniformGrid Rows="1">
+                    <Button Style="{StaticResource TileButton}" Background="{StaticResource PanelAltBrush}" Margin="0,0,5,0" Padding="4,10" Command="{Binding NavigateCommand}" CommandParameter="drivers">
+                        <StackPanel HorizontalAlignment="Center"><TextBlock Text="🧩" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="Sürücüleri&#10;Güncelle" TextAlignment="Center" FontSize="12.5"/></StackPanel></Button>
+                    <Button Style="{StaticResource TileButton}" Background="{StaticResource PanelAltBrush}" Margin="5,0" Padding="4,10" Command="{Binding NavigateCommand}" CommandParameter="cleanup">
+                        <StackPanel HorizontalAlignment="Center"><TextBlock Text="🧹" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="Gereksiz Dosyaları&#10;Temizle" TextAlignment="Center" FontSize="12.5"/></StackPanel></Button>
+                    <Button Style="{StaticResource TileButton}" Background="{StaticResource PanelAltBrush}" Margin="5,0" Padding="4,10" Command="{Binding NavigateCommand}" CommandParameter="dll">
+                        <StackPanel HorizontalAlignment="Center"><TextBlock Text="&lt;/&gt;" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="DLL Tarama&#10;ve Onar" TextAlignment="Center" FontSize="12.5"/></StackPanel></Button>
+                    <Button Style="{StaticResource TileButton}" Background="{StaticResource PanelAltBrush}" Margin="5,0" Padding="4,10" Command="{Binding NavigateCommand}" CommandParameter="game">
+                        <StackPanel HorizontalAlignment="Center"><TextBlock Text="🎮" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="Oyun Modunu&#10;Etkinleştir" TextAlignment="Center" FontSize="12.5"/></StackPanel></Button>
+                    <Button Style="{StaticResource TileButton}" Background="{StaticResource PanelAltBrush}" Margin="5,0" Padding="4,10" Command="{Binding NavigateCommand}" CommandParameter="record">
+                        <StackPanel HorizontalAlignment="Center"><TextBlock Text="🎥" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="Ekran Kaydı&#10;(OBS)" TextAlignment="Center" FontSize="12.5"/></StackPanel></Button>
+                    <Button Style="{StaticResource TileButton}" Background="{StaticResource PanelAltBrush}" Margin="5,0" Padding="4,10" Command="{Binding NavigateCommand}" CommandParameter="software">
+                        <StackPanel HorizontalAlignment="Center"><TextBlock Text="📦" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="Temel Yazılımları&#10;Kur" TextAlignment="Center" FontSize="12.5"/></StackPanel></Button>
+                    <Button Style="{StaticResource TileButton}" Tag="{StaticResource PurpleBrush}" Background="{StaticResource PurpleCardBrush}" Margin="5,0,0,0" Padding="4,10" Command="{Binding NavigateCommand}" CommandParameter="eroai-pc">
+                        <StackPanel HorizontalAlignment="Center"><TextBlock Text="🤖" FontSize="26" HorizontalAlignment="Center"/><TextBlock Text="EROAI&#10;Asistanı" TextAlignment="Center" FontSize="12.5" FontWeight="Bold"/></StackPanel></Button>
+                </UniformGrid>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
