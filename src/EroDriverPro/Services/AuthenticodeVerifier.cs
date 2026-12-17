@@ -43,7 +43,14 @@ public static class AuthenticodeVerifier
             WinVerifyTrust(IntPtr.Zero, GenericVerifyV2, pData);
 
             string signer = "";
-            try { using var c = new X509Certificate2(X509Certificate.CreateFromSignedFile(path)); signer = c.GetNameInfo(X509NameType.SimpleName, false); } catch { }
+            try
+            {
+                using var c = new X509Certificate2(X509Certificate.CreateFromSignedFile(path));
+                // Kuruluş (O=) alanı, sertifikanın basit adından (CN) daha güvenilir bir yayıncı bilgisidir.
+                var m = System.Text.RegularExpressions.Regex.Match(c.Subject, "(?:^|, )O=(?:\"(?<o>[^\"]+)\"|(?<o>[^,]+))");
+                signer = m.Success ? m.Groups["o"].Value.Trim() : c.GetNameInfo(X509NameType.SimpleName, false);
+            }
+            catch { }
 
             return rc switch
             {
