@@ -39,7 +39,8 @@ public class DllTests
         if (!File.Exists(notepad)) return;
         var imp = PeImports.Read(notepad);
         Assert.NotEmpty(imp);
-        Assert.All(imp, i => Assert.EndsWith(".dll", i.Name, StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(imp, i => i.Name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(imp, i => i.Delay);   // gecikmeli yüklemeler de okunur (örn. WINSPOOL.DRV)
     }
 
     [Fact]
