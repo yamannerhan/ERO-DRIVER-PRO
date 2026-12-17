@@ -281,15 +281,16 @@
                                     <GradientStop Color="#A97B22" Offset="0.5"/><GradientStop Color="#A97B22" Offset="1"/>
                                 </LinearGradientBrush>
                             </Border.Background>
+                            <!-- Eleman kendi Loaded olayını dinler; ad çözümlemesine gerek yoktur. -->
+                            <Border.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard><Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(Border.Background).(Brush.Transform).(TranslateTransform.X)" From="0" To="{StaticResource StripeTo}" Duration="0:0:0.9" RepeatBehavior="Forever"/>
+                                    </Storyboard></BeginStoryboard>
+                                </EventTrigger>
+                            </Border.Triggers>
                         </Border>
                     </Grid>
-                    <ControlTemplate.Triggers>
-                        <EventTrigger RoutedEvent="Loaded">
-                            <BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="PART_Indicator" Storyboard.TargetProperty="(Border.Background).(Brush.Transform).(TranslateTransform.X)" From="0" To="{StaticResource StripeTo}" Duration="0:0:0.9" RepeatBehavior="Forever"/>
-                            </Storyboard></BeginStoryboard>
-                        </EventTrigger>
-                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
