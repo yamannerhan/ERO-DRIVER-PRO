@@ -37,5 +37,26 @@ public partial class App : Application
         };
         Log.Info("Uygulama başlatıldı");
         base.OnStartup(e);
+        if (e.Args.Any(a => a.Equals("--backup-now", StringComparison.OrdinalIgnoreCase)))
+        {
+            // Zamanlanmış görev: pencere açmadan yedek alır, sonucu geçmişe yazar ve kapanır.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _ = RunHeadlessBackupAsync();
+            return;
+        }
+        new MainWindow().Show();
+    }
+
+    private async Task RunHeadlessBackupAsync()
+    {
+        int code = 1;
+        try
+        {
+            var o = await EroDriverPro.Services.BackupRunner.RunAsync(EroDriverPro.Services.BackupConfig.Load(), _ => { }, Log.Info, CancellationToken.None);
+            code = o.Success ? 0 : 1;
+            Log.Info("Zamanlanmış yedek: " + o.Message);
+        }
+        catch (Exception ex) { Log.Error("Zamanlanmış yedek hatası", ex); }
+        Shutdown(code);
     }
 }

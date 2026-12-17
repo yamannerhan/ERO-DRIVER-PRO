@@ -34,6 +34,10 @@ public sealed class MainViewModel : ObservableObject
         _pages["dll"] = new DllCenterViewModel();
         _pages["eroai-apk"] = new EroAiViewModel(true);
         _pages["eroai-pc"] = new EroAiViewModel(false);
+        _pages["cleanup"] = new TabbedPageViewModel("PC Bakımı — ERO PC CARE PRO", "🧹", "Sağlık, temizlik, disk analizi, başlangıç, onarım ve güvenli optimizasyon. Her yıkıcı işlem önizleme ve onay ister.",
+            new HealthSection(), new CleanerSection(), new AnalyzerSection(), new StartupSection(), new RepairSection(), new OptimizationSection(), new HistorySection("BAKIM GEÇMİŞİ"));
+        _pages["backup"] = new TabbedPageViewModel("Yedekleme — ERO BACKUP & RESTORE PRO", "💾", "restic ile şifreli, artımlı ve sürümlü dosya yedeği; sürücü, kayıt defteri ve sistem geri yükleme noktası. Başarı iletileri doğrulanmış işlemlere karşılık gelir.",
+            new BackupDashboardSection(), new FileBackupSection(), new DriverBackupSection(), new RegistryBackupSection(), new SystemRestoreSection(), new ScheduleSection(), new HistorySection("YEDEK GEÇMİŞİ", "Yedekleme"), new RestoreCenterSection());
         ScanVm = scanVm;
 
         (string key, string title, string icon, string phase, string desc)[] defs =
@@ -54,7 +58,7 @@ public sealed class MainViewModel : ObservableObject
         foreach (var d in defs)
         {
             NavItems.Add(new NavItem(d.key, d.title, d.icon));
-            if (d.key is not ("drivers" or "dll" or "eroai-apk" or "eroai-pc")) _pages[d.key] = new PlaceholderViewModel(d.title, d.icon, d.phase, d.desc);
+            if (d.key is not ("drivers" or "dll" or "eroai-apk" or "eroai-pc" or "cleanup" or "backup")) _pages[d.key] = new PlaceholderViewModel(d.title, d.icon, d.phase, d.desc);
         }
         foreach (var n in NavItems) n.OnSelected = Navigate;
         NavigateCommand = new RelayCommand(k => Navigate((string)k!));
