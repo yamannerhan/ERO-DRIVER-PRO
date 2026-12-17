@@ -40,7 +40,8 @@ jobs:
           foreach ($mode in @(@('-imports'), @('-modules'), @('-chain', '-depth', '2'), @('-chain'))) {
             $outf = [IO.Path]::GetTempFileName()
             $sw = [Diagnostics.Stopwatch]::StartNew()
-            $p = Start-Process $exe -ArgumentList ($mode + "`\"$target`\"") -RedirectStandardOutput $outf -NoNewWindow -PassThru
+            $q = [string][char]34 + $target + [char]34
+            $p = Start-Process $exe -ArgumentList ($mode + $q) -RedirectStandardOutput $outf -NoNewWindow -PassThru
             if (-not $p.WaitForExit(45000)) { try { $p.Kill($true) } catch {}; $state = 'ZAMAN ASIMI' } else { $state = "cikis $($p.ExitCode)" }
             $lines = @(Get-Content $outf -ErrorAction SilentlyContinue)
             $n = @($lines | Where-Object { $_ -match '[\w.\-$@+]+ \([A-Za-z_]+\) : ' }).Count
