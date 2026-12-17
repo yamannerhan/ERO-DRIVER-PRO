@@ -31,15 +31,24 @@ jobs:
       - name: Açılış testi (Setup ve uygulama gerçekten açılıyor mu?)
         shell: pwsh
         run: |
+          function Fail($msg) {
+            $enc = $msg -replace '%','%25' -replace "`r",'' -replace "`n",'%0A'
+            Write-Host "::error title=Açılış testi::$enc"
+            exit 1
+          }
           function Smoke($exe, $name) {
             Remove-Item "$env:TEMP\ERO-DRIVER-PRO-*hata.txt" -ErrorAction SilentlyContinue
             $p = Start-Process $exe -PassThru
             Start-Sleep -Seconds 10
             $p.Refresh()
             $crash = Get-ChildItem "$env:TEMP\ERO-DRIVER-PRO-*hata.txt" -ErrorAction SilentlyContinue
-            if ($crash) { Get-Content $crash.FullName | Write-Host; throw "$name açılışta hata verdi." }
-            if ($p.HasExited) { throw "$name açılışta kapandı (çıkış kodu $($p.ExitCode))." }
-            if ($p.MainWindowHandle -eq 0) { Write-Warning "$name çalışıyor ama pencere tanıtıcısı okunamadı (oturum etkileşimsiz olabilir)." }
+            if ($crash) { Fail "$name açılışta hata verdi: $((Get-Content $crash.FullName -Raw))" }
+            if ($p.HasExited) {
+              $ev = Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-3)} -ErrorAction SilentlyContinue |
+                    Where-Object { $_.ProviderName -in '.NET Runtime','Application Error' } | Select-Object -First 2 | ForEach-Object { $_.Message }
+              Fail "$name açılışta kapandı (çıkış kodu $($p.ExitCode)). Olay günlüğü: $($ev -join ' | ')"
+            }
+            if ($p.MainWindowHandle -eq 0) { Write-Host "::warning::$name çalışıyor ama pencere tanıtıcısı okunamadı." }
             else { Write-Host "$name penceresi açıldı." }
             Stop-Process -Id $p.Id -Force
           }
