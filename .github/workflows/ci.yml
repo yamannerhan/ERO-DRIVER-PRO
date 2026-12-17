@@ -47,9 +47,9 @@ jobs:
             Write-Host "::error title=Açılış testi::$enc"
             exit 1
           }
-          function Smoke($exe, $name) {
+          function Smoke($exe, $name, $argList = $null) {
             Remove-Item "$env:TEMP\ERO-DRIVER-PRO-*hata.txt" -ErrorAction SilentlyContinue
-            $p = Start-Process $exe -PassThru
+            if ($argList) { $p = Start-Process $exe -ArgumentList $argList -PassThru } else { $p = Start-Process $exe -PassThru }
             Start-Sleep -Seconds 10
             $p.Refresh()
             $crash = Get-ChildItem "$env:TEMP\ERO-DRIVER-PRO-*hata.txt" -ErrorAction SilentlyContinue
@@ -65,6 +65,8 @@ jobs:
           }
           Smoke "artifacts/ERO-DRIVER-PRO-Setup.exe" "Setup"
           Smoke "artifacts/publish/EroDriverPro.exe" "Uygulama"
+          Smoke "artifacts/publish/EroDriverPro.exe" "Sürücü Merkezi sayfası" "--open=drivers"
+          Smoke "artifacts/publish/EroDriverPro.exe" "Tarama sayfası" "--open=scan"
       - uses: actions/upload-artifact@v4
         with:
           name: ERO-DRIVER-PRO-test-build

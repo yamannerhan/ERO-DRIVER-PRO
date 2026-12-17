@@ -77,7 +77,7 @@
         </Style.Triggers>
     </Style>
 
-    <!-- Altın düğme (SİSTEMİ TARA) -->
+    <!-- Altın düğme (SİSTEMİ TARA). Parlama AYRI bir katmandır: metnin üstünde Effect olmadığı için yazı net kalır. -->
     <Style x:Key="GoldButton" TargetType="Button">
         <Setter Property="Foreground" Value="#1A1305"/>
         <Setter Property="FontWeight" Value="Bold"/>
@@ -86,19 +86,22 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="root" CornerRadius="26" Background="{StaticResource GoldBrush}" BorderBrush="{StaticResource GoldEdgeBrush}"
-                            BorderThickness="2" RenderTransformOrigin="0.5,0.5" Padding="{TemplateBinding Padding}">
-                        <Border.RenderTransform><ScaleTransform x:Name="scale"/></Border.RenderTransform>
-                        <Border.Effect><DropShadowEffect x:Name="glow" Color="#FFC94A" BlurRadius="10" ShadowDepth="0" Opacity="0.55"/></Border.Effect>
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid x:Name="root" RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="True">
+                        <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                        <Border x:Name="glow" CornerRadius="26" Background="#FFC94A" Opacity="0.45" IsHitTestVisible="False" Margin="3">
+                            <Border.Effect><BlurEffect Radius="16"/></Border.Effect>
+                        </Border>
+                        <Border CornerRadius="26" Background="{StaticResource GoldBrush}" BorderBrush="{StaticResource GoldEdgeBrush}" BorderThickness="2" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="28" Duration="{StaticResource FastDur}"/>
+                                <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.9" Duration="{StaticResource FastDur}"/>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="10" Duration="{StaticResource FastDur}"/>
+                                <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.45" Duration="{StaticResource FastDur}"/>
                             </Storyboard></BeginStoryboard></Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -118,28 +121,32 @@
         </Setter>
     </Style>
 
-    <!-- Çerçeveli düğme / karo: kenar rengi Tag'den gelir -->
+    <!-- Çerçeveli düğme / karo: kenar rengi Tag'den gelir. Parlama ayrı katman, metin net. -->
     <Style x:Key="TileButton" TargetType="Button">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="Background" Value="{StaticResource PanelAltBrush}"/>
         <Setter Property="Tag" Value="{StaticResource LineBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="root" CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding Tag}"
-                            BorderThickness="1.5" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
-                        <Border.RenderTransform><ScaleTransform x:Name="scale"/></Border.RenderTransform>
-                        <Border.Effect><DropShadowEffect x:Name="glow" Color="#FFD27A" BlurRadius="0" ShadowDepth="0" Opacity="0.5"/></Border.Effect>
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-                    </Border>
+                    <Grid x:Name="root" RenderTransformOrigin="0.5,0.5" SnapsToDevicePixels="True">
+                        <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                        <Border x:Name="glow" CornerRadius="12" Background="#FFD27A" Opacity="0" IsHitTestVisible="False" Margin="2">
+                            <Border.Effect><BlurEffect Radius="14"/></Border.Effect>
+                        </Border>
+                        <Border CornerRadius="12" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding Tag}" BorderThickness="1.5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="18" Duration="{StaticResource FastDur}"/>
+                                <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.35" Duration="{StaticResource FastDur}"/>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="root" Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="0" Duration="{StaticResource FastDur}"/>
+                                <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource FastDur}"/>
                             </Storyboard></BeginStoryboard></Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -189,32 +196,57 @@
         </Setter>
     </Style>
 
-    <!-- Kenar çubuğu gezinti düğmesi -->
+    <!-- Kenar çubuğu gezinti düğmesi (parlama ayrı katman) -->
     <Style x:Key="NavButton" TargetType="RadioButton">
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
-                    <Border x:Name="b" CornerRadius="10" Padding="12,9" Margin="0,2" Background="Transparent"
-                            BorderBrush="Transparent" BorderThickness="1.5">
-                        <Border.Effect><DropShadowEffect x:Name="glow" Color="#FFC94A" BlurRadius="0" ShadowDepth="0" Opacity="0.6"/></Border.Effect>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding Icon}" Width="34" FontSize="20" FontFamily="Segoe UI Symbol, Segoe UI Emoji" Foreground="{StaticResource GoldTextBrush}"/>
-                            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
+                    <Grid SnapsToDevicePixels="True" Margin="0,2">
+                        <Border x:Name="glow" CornerRadius="10" Background="#FFC94A" Opacity="0" IsHitTestVisible="False" Margin="2">
+                            <Border.Effect><BlurEffect Radius="12"/></Border.Effect>
+                        </Border>
+                        <Border x:Name="b" CornerRadius="10" Padding="12,9" Background="Transparent" BorderBrush="Transparent" BorderThickness="1.5">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Icon}" Width="34" FontSize="20" FontFamily="Segoe UI Symbol, Segoe UI Emoji" Foreground="{StaticResource GoldTextBrush}"/>
+                                <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1E1A10"/></Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="b" Property="Background" Value="{StaticResource NavActiveBrush}"/>
                             <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource GoldEdgeBrush}"/>
                             <Trigger.EnterActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="b" Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="14" Duration="{StaticResource FastDur}"/>
+                                <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0.4" Duration="{StaticResource FastDur}"/>
                             </Storyboard></BeginStoryboard></Trigger.EnterActions>
                             <Trigger.ExitActions><BeginStoryboard><Storyboard>
-                                <DoubleAnimation Storyboard.TargetName="b" Storyboard.TargetProperty="(UIElement.Effect).(DropShadowEffect.BlurRadius)" To="0" Duration="{StaticResource FastDur}"/>
+                                <DoubleAnimation Storyboard.TargetName="glow" Storyboard.TargetProperty="Opacity" To="0" Duration="{StaticResource FastDur}"/>
                             </Storyboard></BeginStoryboard></Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Filtre çipi -->
+    <Style x:Key="ChipButton" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="b" CornerRadius="16" Padding="14,6" Margin="0,0,8,0" Background="#1A1814" BorderBrush="{StaticResource LineBrush}" BorderThickness="1.2" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{StaticResource GoldSolidBrush}"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="b" Property="Background" Value="{StaticResource NavActiveBrush}"/>
+                            <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource GoldEdgeBrush}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

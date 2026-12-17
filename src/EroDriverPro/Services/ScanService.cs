@@ -16,7 +16,8 @@ public sealed class ScanService
         { "Donanım Algılama", "Sürücü Taraması", "DLL Analizi", "Sistem Temizliği", "Oyun Optimizasyonu", "Sistem Onarımı" };
 
     private readonly HardwareInfoService _hardware;
-    public ScanService(HardwareInfoService hardware) => _hardware = hardware;
+    private readonly DriverService _drivers;
+    public ScanService(HardwareInfoService hardware, DriverService drivers) { _hardware = hardware; _drivers = drivers; }
 
     public Task<ScanResult> RunAsync(IProgress<ScanProgress> progress, CancellationToken ct)
         => Task.Run(() => Run(progress, ct), ct);
@@ -46,29 +47,25 @@ public sealed class ScanService
         Report(0, ItemState.Done);
         ct.ThrowIfCancellationRequested();
 
-        // 1 — Sürücü taraması (Win32_PnPEntity)
+        // 1 — Sürücü taraması: PnP aygıtları + yüklü sürücü bilgileri (sürüm, tarih, imza)
         Report(1, ItemState.Running);
-        var devices = new List<(string Name, int Code)>();
+        DriverScanData data;
         try
         {
-            using var s = new ManagementObjectSearcher("SELECT Name,ConfigManagerErrorCode FROM Win32_PnPEntity");
-            foreach (ManagementBaseObject o in s.Get())
-                devices.Add((o["Name"]?.ToString() ?? "Bilinmeyen aygıt", Convert.ToInt32(o["ConfigManagerErrorCode"] ?? 0)));
+            data = _drivers.Read(f =>
+            {
+                overall = 0.05 + 0.35 * f;
+                Report(1, ItemState.Running, force: false);
+            }, ct);
         }
-        catch (Exception ex) { Log.Error("PnP sorgusu başarısız", ex); }
-
-        var problems = new List<DeviceProblem>();
-        for (int i = 0; i < devices.Count; i++)
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
         {
-            ct.ThrowIfCancellationRequested();
-            var (name, code) = devices[i];
-            // 0 = sorunsuz, 22 = kullanıcı tarafından devre dışı (hata değil), 28 = sürücü yüklü değil
-            if (code == 28) problems.Add(new DeviceProblem(name, code, ProblemKind.Missing));
-            else if (code != 0 && code != 22) problems.Add(new DeviceProblem(name, code, ProblemKind.Failed));
-            items++;
-            overall = 0.05 + 0.35 * (i + 1) / devices.Count;
-            Report(1, ItemState.Running, force: false);
+            Log.Error("Sürücü taraması başarısız", ex);
+            data = new DriverScanData(Array.Empty<DriverInfo>(), Array.Empty<DeviceProblem>(), 0);
         }
+        items += data.Drivers.Count;
+        var problems = data.Problems.ToList();
         overall = 0.40;
         Report(1, ItemState.Done);
 
@@ -121,8 +118,8 @@ public sealed class ScanService
         Report(5, ItemState.Unavailable);
 
         sw.Stop();
-        Log.Info($"Tarama tamamlandı: {devices.Count} aygıt, {problems.Count} sorun, {items} öğe, {sw.Elapsed.TotalSeconds:0.0} sn");
-        return new ScanResult(DateTime.Now, sw.Elapsed, items, devices.Count, problems, sizes[0], sizes[1], sizes[2]);
+        Log.Info($"Tarama tamamlandı: {data.TotalDevices} aygıt, {problems.Count} sorun, {items} öğe, {sw.Elapsed.TotalSeconds:0.0} sn");
+        return new ScanResult(DateTime.Now, sw.Elapsed, items, data.TotalDevices, problems, sizes[0], sizes[1], sizes[2], data.Drivers);
     }
 
     private static List<string> SafeTopLevel(string root)

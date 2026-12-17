@@ -24,15 +24,18 @@ public sealed class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
-        var scanVm = new ScanViewModel(new ScanService(_hardware), _state);
+        var driverService = new DriverService();
+        var scanVm = new ScanViewModel(new ScanService(_hardware, driverService), _state, Navigate);
+        DriverVm = new DriverCenterViewModel(_state, driverService);
         var dashboard = new DashboardViewModel(_state, StartScan, Navigate);
         _pages["dashboard"] = dashboard;
         _pages["scan"] = scanVm;
+        _pages["drivers"] = DriverVm;
         ScanVm = scanVm;
 
         (string key, string title, string icon, string phase, string desc)[] defs =
         {
-            ("drivers", "Sürücü Merkezi", "🧩", "Aşama 2", "Tüm PnP aygıtlarını Donanım Kimliği ile eşleştirme, imza/hash doğrulaması, yedekleme ve geri alma."),
+            ("drivers", "Sürücü Merkezi", "🧩", "Aşama 2", "Yüklü sürücü listesi çalışıyor; güncelleme/yedekleme/geri alma sonraki aşamada."),
             ("downloads", "İndirme Merkezi", "⬇", "Aşama 2", "Duraklat/devam et, yeniden dene, SHA-256 ve dijital imza doğrulamalı indirme yöneticisi."),
             ("dll", "DLL Merkezi", "</>", "Aşama 3", "Dependencies ile bağımlılık analizi; DISM/SFC ve resmî VC++ paketleriyle güvenli onarım."),
             ("cleanup", "PC Bakımı", "🧹", "Aşama 4", "Önizlemeli ve onaylı temizlik, başlangıç yönetimi, depolama analizi."),
@@ -48,7 +51,7 @@ public sealed class MainViewModel : ObservableObject
         foreach (var d in defs)
         {
             NavItems.Add(new NavItem(d.key, d.title, d.icon));
-            _pages[d.key] = new PlaceholderViewModel(d.title, d.icon, d.phase, d.desc);
+            if (d.key != "drivers") _pages[d.key] = new PlaceholderViewModel(d.title, d.icon, d.phase, d.desc);
         }
         foreach (var n in NavItems) n.OnSelected = Navigate;
         NavigateCommand = new RelayCommand(k => Navigate((string)k!));
@@ -59,6 +62,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public ScanViewModel ScanVm { get; }
+    public DriverCenterViewModel DriverVm { get; }
     public ObservableCollection<NavItem> NavItems { get; } = new();
     public ICommand NavigateCommand { get; }
 
@@ -84,6 +88,8 @@ public sealed class MainViewModel : ObservableObject
         _state.Hardware = hw;
         await TickAsync();
         _timer.Start();
+        var open = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("--open=", StringComparison.OrdinalIgnoreCase))?[7..];
+        if (open == "scan") StartScan(); else if (open is not null) Navigate(open);
     }
 
     private async Task TickAsync()
@@ -114,6 +120,7 @@ public sealed class MainViewModel : ObservableObject
         try
         {
             CurrentPage = page;
+            if (key == "drivers") _ = DriverVm.EnsureLoadedAsync();
             var navKey = key == "scan" ? "dashboard" : key; // tarama ekranında Genel Bakış vurgulu kalır
             foreach (var n in NavItems) n.IsSelected = n.Key == navKey;
         }

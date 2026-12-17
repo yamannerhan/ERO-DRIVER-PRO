@@ -30,6 +30,7 @@ public partial class App : Application
         DispatcherUnhandledException += (_, a) =>
         {
             Log.Error("Yakalanmayan hata", a.Exception);
+            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "ERO-DRIVER-PRO-Uygulama-hata.txt"), $"{DateTime.Now}\n{a.Exception}"); } catch { }
             MessageBox.Show("Beklenmeyen bir hata oluştu. Ayrıntılar günlüğe yazıldı:\n%LOCALAPPDATA%\\EroDriverPro\\logs",
                 "ERO DRIVER PRO", MessageBoxButton.OK, MessageBoxImage.Warning);
             a.Handled = true;

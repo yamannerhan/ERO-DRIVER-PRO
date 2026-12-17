@@ -4,7 +4,7 @@
         xmlns:c="clr-namespace:EroDriverPro.Controls"
         Title="ERO DRIVER PRO Kurulum" Width="880" Height="540" ResizeMode="NoResize"
         WindowStyle="None" WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}" FontFamily="Segoe UI">
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}" FontFamily="Segoe UI" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType" RenderOptions.BitmapScalingMode="HighQuality">
     <Border BorderBrush="{StaticResource GoldEdgeBrush}" BorderThickness="1.5" Background="{StaticResource WindowBgBrush}">
         <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="330"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

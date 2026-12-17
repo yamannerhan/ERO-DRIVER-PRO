@@ -19,9 +19,10 @@ public sealed class ScanViewModel : ObservableObject
     private string _driverTotal = "—", _driverFailed = "—", _driverMissing = "—", _driverOk = "—";
     private string _userTemp = "—", _winTemp = "—", _wuCache = "—", _cleanTotal = "—", _cleanBadge = "Tarama: —";
 
-    public ScanViewModel(ScanService service, AppState state)
+    public ScanViewModel(ScanService service, AppState state, Action<string> navigate)
     {
         _service = service; _state = state;
+        OpenDriversCommand = new RelayCommand(_ => navigate("drivers"));
         string[] icons = { "🖥", "🧩", "</>", "🧹", "🎮", "🛡" };
         for (int i = 0; i < ScanService.StageNames.Length; i++) Stages.Add(new StageItem(ScanService.StageNames[i], icons[i]));
         ToggleScanCommand = new RelayCommand(_ => { if (_running) _cts?.Cancel(); else _ = StartAsync(); });
@@ -29,6 +30,7 @@ public sealed class ScanViewModel : ObservableObject
 
     public ObservableCollection<StageItem> Stages { get; } = new();
     public ICommand ToggleScanCommand { get; }
+    public ICommand OpenDriversCommand { get; }
 
     public string Title { get => _title; private set => Set(ref _title, value); }
     public string Subtitle { get => _subtitle; private set => Set(ref _subtitle, value); }
@@ -64,6 +66,7 @@ public sealed class ScanViewModel : ObservableObject
         {
             var result = await _service.RunAsync(progress, _cts.Token);
             _state.LastScan = result;
+            _state.Drivers = result.Drivers;
             Title = "Sistem Taraması Tamamlandı";
             Subtitle = $"{result.TotalDevices} aygıt ve {result.ItemsScanned:N0} öğe {result.Duration.TotalSeconds:0.0} saniyede tarandı.";
             Progress = 1;

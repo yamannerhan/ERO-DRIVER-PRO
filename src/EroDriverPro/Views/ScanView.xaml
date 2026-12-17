@@ -70,6 +70,7 @@
                     <Grid Margin="0,8,0,0"><TextBlock Text="⚠  Hatalı Aygıt"/><TextBlock Text="{Binding DriverFailed}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{StaticResource RedBrush}"/></Grid>
                     <Grid Margin="0,6,0,0"><TextBlock Text="⚠  Eksik Sürücü"/><TextBlock Text="{Binding DriverMissing}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{StaticResource AmberBrush}"/></Grid>
                     <Grid Margin="0,6,0,0"><TextBlock Text="✔  Sorunsuz Aygıt"/><TextBlock Text="{Binding DriverOk}" HorizontalAlignment="Right" FontWeight="Bold" Foreground="{StaticResource GreenBrush}"/></Grid>
+                    <Button Style="{StaticResource TileButton}" Tag="{StaticResource GoldSolidBrush}" Padding="12,6" Margin="0,10,0,0" HorizontalAlignment="Right" Command="{Binding OpenDriversCommand}"><TextBlock Text="Sürücü Listesini Gör  ›" FontSize="13" FontWeight="SemiBold"/></Button>
                 </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="5,0">
