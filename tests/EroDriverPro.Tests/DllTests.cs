@@ -133,14 +133,14 @@ public class DllTests
             {
                 bool m = true;
                 for (int j = 0; j < needle.Length && m; j++) m = bytes[i + j] == needle[j];
-                if (m) { bytes[i + 3] = (byte)'X'; hits++; }       // "GDI3X.dll": var olmayan bir DLL
+                if (m) { bytes[i + 3] = (byte)'X'; hits++; }       // "GDIX2.dll": var olmayan bir DLL
             }
             Assert.True(hits > 0, "notepad.exe içinde GDI32.dll içe aktarma adı bulunamadı");
             var bad = Path.Combine(dir, "bozuk.exe"); File.WriteAllBytes(bad, bytes);
 
             var res = await new DllScanner().ScanAsync(new[] { good, bad }, null, CancellationToken.None);
             var dump = string.Join(" | ", res.Findings.Select(f => $"{f.AffectedApp}:{f.Category}:{f.FileName}")) + " | uyarılar: " + string.Join(";", res.Errors);
-            Assert.True(res.Findings.Any(f => f.AffectedApp == "bozuk.exe" && f.Category == DllCategory.MissingDll && f.FileName.Equals("GDI3X.dll", StringComparison.OrdinalIgnoreCase)), "Eksik DLL bulunamadı. " + dump);
+            Assert.True(res.Findings.Any(f => f.AffectedApp == "bozuk.exe" && f.Category == DllCategory.MissingDll && f.FileName.Equals("GDIX2.dll", StringComparison.OrdinalIgnoreCase)), "Eksik DLL bulunamadı. " + dump);
             Assert.True(res.Findings.Any(f => f.AffectedApp == "saglam.exe" && f.Category == DllCategory.Healthy), "Sağlam dosya sağlam çıkmadı. " + dump);
             Assert.DoesNotContain(res.Findings, f => f.AffectedApp == "saglam.exe" && f.Category != DllCategory.Healthy);
         }
