@@ -5,4 +5,4 @@
 - Genel Bakış ve Sistem Taraması ekranları.
 - Gerçek WMI donanım okuma, sürücü taraması, geçici dosya ölçümü.
 - Gizli lisans ve GitHub sürüm denetimi altyapısı.
-- Inno Setup betiği ve GitHub Actions iş akışları (henüz Windows'ta test edilmedi).
+- Animasyonlu Türkçe Setup sihirbazı (kurma, güncelleme, kaldırma) ve GitHub Actions iş akışları.

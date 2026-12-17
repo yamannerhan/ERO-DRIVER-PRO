@@ -5,6 +5,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  VER: 2.0.0
+
 jobs:
   build:
     runs-on: windows-latest
@@ -24,15 +27,18 @@ jobs:
           $out = dotnet list src/EroDriverPro/EroDriverPro.csproj package --vulnerable --include-transitive 2>&1 | Out-String
           Write-Host $out
           if ($out -match 'has the following vulnerable packages') { throw 'Açıklı bağımlılık bulundu.' }
-      - name: Yayımla (self-contained)
-        run: dotnet publish src/EroDriverPro/EroDriverPro.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish
-      - name: Inno Setup kur
-        run: choco install innosetup -y --no-progress
-      - name: Setup.exe üret
-        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\EroDriverPro.iss'
-      - name: SHA-256
+      - name: Uygulamayı yayımla (self-contained)
+        run: dotnet publish src/EroDriverPro/EroDriverPro.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ env.VER }} -o artifacts/publish
+      - name: Kurulum paketini hazırla (payload.zip)
         shell: pwsh
-        run: (Get-FileHash artifacts\ERO-DRIVER-PRO-Setup.exe -Algorithm SHA256).Hash | Out-File artifacts\ERO-DRIVER-PRO-Setup.exe.sha256
+        run: Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/payload.zip -CompressionLevel Optimal
+      - name: Setup.exe üret (animasyonlu kurulum sihirbazı)
+        run: dotnet publish src/EroDriverPro.Setup/EroDriverPro.Setup.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:Version=${{ env.VER }} "-p:PayloadPath=${{ github.workspace }}/artifacts/payload.zip" -o artifacts/setup
+      - name: Adlandır ve SHA-256 üret
+        shell: pwsh
+        run: |
+          Move-Item artifacts/setup/EroDriverProSetup.exe artifacts/ERO-DRIVER-PRO-Setup.exe
+          (Get-FileHash artifacts/ERO-DRIVER-PRO-Setup.exe -Algorithm SHA256).Hash | Out-File artifacts/ERO-DRIVER-PRO-Setup.exe.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: ERO-DRIVER-PRO-test-build

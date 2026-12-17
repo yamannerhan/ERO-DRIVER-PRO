@@ -15,7 +15,7 @@ Depo: https://github.com/yamannerhan/ERO-DRIVER-PRO
 | Geçici dosya boyutu ölçümü | Yazıldı (silme YOK) |
 | Gizli lisans altyapısı (varsayılan sınırsız) | Yazıldı, arayüzde görünmez |
 | Gizli GitHub sürüm denetimi | Yazıldı, arayüzde görünmez |
-| Inno Setup betiği, GitHub Actions | Yazıldı, **henüz Windows'ta derlenip test edilmedi** |
+| Animasyonlu Türkçe Setup sihirbazı, GitHub Actions | Yazıldı; CI derliyor, **kurulum Windows'ta elle test edilmedi** |
 | Sürücü Merkezi, İndirme Merkezi, DLL, Bakım, Oyun, OBS, Yazılım, EROAI | **Henüz yazılmadı** (ekranlarda "Aşama N" olarak görünür) |
 
 Dürüstlük notları:
@@ -33,15 +33,11 @@ dotnet test tests/EroDriverPro.Tests/EroDriverPro.Tests.csproj -c Release
 dotnet publish src/EroDriverPro/EroDriverPro.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish
 ```
 
-## Setup.exe üretme
+## Setup.exe
 
-[Inno Setup 6](https://jrsoftware.org/isinfo.php) kurun, sonra:
+Setup, kendi animasyonlu Türkçe sihirbazıdır (`src/EroDriverPro.Setup`): karşılama, klasör ve kısayol seçimi, gerçek ilerlemeli kurulum, bitiş. Güncelleme (üzerine kurma) ve Windows "Uygulamalar" listesinden kaldırma desteklenir. Kullanıcı verileri (`%LOCALAPPDATA%\EroDriverPro`) kaldırmada korunur.
 
-```powershell
-iscc installer\EroDriverPro.iss
-```
-
-Çıktı: `artifacts\ERO-DRIVER-PRO-Setup.exe`. Ya da GitHub'da **Actions → CI** çalıştırın; test kurulum dosyası artifact olarak iner.
+GitHub'da **Actions → CI** her push'ta Setup.exe üretir (artifact). **Actions → Test sürümü yayınla** ise onu *ön sürüm* olarak Releases'a koyar (kararlı kanala dokunmaz).
 
 ## Lisans altyapısı (gizli)
 
