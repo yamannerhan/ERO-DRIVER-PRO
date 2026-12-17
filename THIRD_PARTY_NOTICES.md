@@ -31,3 +31,12 @@ Lisans bilgileri kaynak arşivindeki README_TR.md'den alınmıştır; entegrasyo
 ### EROAI APK ve EROAI PC Asistanı
 - Proje sahibinin kendi ürünleridir (`assets/eroai/`). Bütünlükleri `manifest.json` içindeki SHA-256 değerleriyle doğrulanır.
 - `EROAI_Kurulum.exe` dijital olarak imzalı değildir.
+
+### restic — restic/restic v0.20.0
+- Lisans: BSD-2-Clause (metin: `tools/restic/LICENSE.txt`, kaynak: `third_party/restic-LICENSE.txt`). Telif bildirimi korunmuştur.
+- Kullanım: ERO BACKUP & RESTORE PRO'nun yedekleme motoru; ayrı süreç olarak çalıştırılır (şifreli, artımlı, sürümlü depo).
+- Arşiv derleme sırasında resmî sürümden indirilir ve SHA-256 ile doğrulanır (`BBA9061C3DCE081701AB353EC8CB73A78BE73B71A538AAD560F2D1067602B7FE`).
+- Duplicati bu sürümde kullanılmamıştır.
+
+### BleachBit / Kleaner / WinDirStat
+- Yalnızca davranış referansı olarak incelenmiştir; bu projeden kod alınmamıştır.

@@ -31,16 +31,24 @@ jobs:
       - name: Yükü hazırla (EROAI dosyaları + DLL motoru + lisanslar)
         shell: pwsh
         run: ./build/prepare-payload.ps1 -PublishDir artifacts/publish
-      - name: DLL motoru denemesi (Dependencies çalışıyor ve çıktısı ayrıştırılabiliyor mu?)
+      - name: DLL motoru denemesi (zaman aşımlı; hangi mod çalışıyor?)
         shell: pwsh
         run: |
-          $exe = 'artifacts/publish/tools/Dependencies/Dependencies.exe'
-          $out = & $exe -chain "$env:WINDIR\System32\notepad.exe" 2>&1 | Out-String
-          $lines = $out -split "`r?`n"
-          $hits = @($lines | Where-Object { $_ -match '[\w.\-$@+]+ \([A-Za-z_]+\) : ' })
-          $sample = ($lines | Select-Object -First 10) -join '%0A'
-          Write-Host "::notice title=Dependencies çıktısı ($($hits.Count) modül satırı)::$sample"
-          if ($hits.Count -lt 3) { Write-Host "::error title=Dependencies::Çıktı ayrıştırılamadı"; exit 1 }
+          $exe = (Resolve-Path 'artifacts/publish/tools/Dependencies/Dependencies.exe').Path
+          $target = "$env:WINDIR\System32\notepad.exe"
+          $good = 0
+          foreach ($mode in @(@('-imports'), @('-modules'), @('-chain', '-depth', '2'), @('-chain'))) {
+            $outf = [IO.Path]::GetTempFileName()
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            $p = Start-Process $exe -ArgumentList ($mode + "`\"$target`\"") -RedirectStandardOutput $outf -NoNewWindow -PassThru
+            if (-not $p.WaitForExit(45000)) { try { $p.Kill($true) } catch {}; $state = 'ZAMAN ASIMI' } else { $state = "cikis $($p.ExitCode)" }
+            $lines = @(Get-Content $outf -ErrorAction SilentlyContinue)
+            $n = @($lines | Where-Object { $_ -match '[\w.\-$@+]+ \([A-Za-z_]+\) : ' }).Count
+            if ($mode -contains '-chain' -and $mode -contains '2' -and $n -ge 3) { $good = $n }
+            $head = ($lines | Select-Object -First 5) -join '%0A'
+            Write-Host "::notice title=Dependencies $($mode -join ' ')::$state, $([int]$sw.Elapsed.TotalSeconds) sn, $($lines.Count) satir, $n modul satiri%0A$head"
+          }
+          if ($good -lt 3) { Write-Host "::error title=Dependencies::chain -depth 2 beklenen cikti vermedi"; exit 1 }
       - name: Kurulum paketini hazırla (payload.zip)
         shell: pwsh
         run: Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/payload.zip -CompressionLevel Optimal

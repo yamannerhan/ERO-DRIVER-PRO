@@ -24,6 +24,19 @@ $dest = Join-Path $PublishDir 'tools/Dependencies'
 Expand-Archive -Path $zip -DestinationPath $dest -Force
 Copy-Item (Join-Path $root 'third_party/Dependencies-LICENSE.md') (Join-Path $dest 'LICENSE.md') -Force
 
+# --- restic (restic/restic v0.20.0, BSD-2-Clause) ---
+$rurl = 'https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_windows_amd64.zip'
+$rexp = 'BBA9061C3DCE081701AB353EC8CB73A78BE73B71A538AAD560F2D1067602B7FE'
+$rzip = Join-Path ([IO.Path]::GetTempPath()) 'restic.zip'
+Invoke-WebRequest -Uri $rurl -OutFile $rzip
+if ((Get-FileHash $rzip -Algorithm SHA256).Hash -ne $rexp) { throw 'restic arşivinin SHA-256 değeri eşleşmiyor.' }
+$rdest = Join-Path $PublishDir 'tools/restic'
+New-Item -ItemType Directory -Force $rdest | Out-Null
+$rtmp = Join-Path ([IO.Path]::GetTempPath()) 'restic-x'
+Expand-Archive -Path $rzip -DestinationPath $rtmp -Force
+Copy-Item (Get-ChildItem $rtmp -Filter 'restic_*.exe' | Select-Object -First 1).FullName (Join-Path $rdest 'restic.exe') -Force
+Copy-Item (Join-Path $root 'third_party/restic-LICENSE.txt') (Join-Path $rdest 'LICENSE.txt') -Force
+
 Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.md') $PublishDir -Force
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $PublishDir 'LICENSE.txt') -Force
 Write-Host "Yük hazır: $PublishDir"
