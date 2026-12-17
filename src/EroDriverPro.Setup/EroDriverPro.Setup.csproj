@@ -10,6 +10,7 @@
     <Product>ERO DRIVER PRO Kurulum</Product>
     <Version>2.0.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <!-- CI, uygulamanın yayımlanmış halini zip'leyip bu yola koyar ve Setup.exe içine gömülür. -->
     <PayloadPath Condition="'$(PayloadPath)' == ''">$(MSBuildThisFileDirectory)..\..\artifacts\payload.zip</PayloadPath>
   </PropertyGroup>
@@ -17,9 +18,11 @@
     <EmbeddedResource Include="$(PayloadPath)" LogicalName="payload.zip" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Ana uygulamayla aynı tema ve halka denetimi paylaşılır. -->
+    <Resource Include="logo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Halka denetimi ana uygulamayla paylaşılır. Themes/Theme.xaml ana uygulamadakinin kopyasıdır; değiştirirseniz ikisini de güncelleyin. -->
     <Compile Include="..\EroDriverPro\Controls\ScanRing.cs" Link="Shared\ScanRing.cs" />
     <Compile Include="..\EroDriverPro\GlobalUsings.cs" Link="Shared\GlobalUsings.cs" />
-    <Page Include="..\EroDriverPro\Themes\Theme.xaml" Link="Themes\Theme.xaml" />
   </ItemGroup>
 </Project>

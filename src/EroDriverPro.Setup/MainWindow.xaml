@@ -13,10 +13,9 @@
             <Grid Grid.Column="0" Margin="20">
                 <Grid Width="270" Height="270" VerticalAlignment="Center" Margin="0,-30,0,0">
                     <c:ScanRing x:Name="Ring" AlwaysLit="True"/>
-                    <TextBlock Text="E" FontSize="104" FontWeight="Black" FontStyle="Italic" Foreground="{StaticResource GoldBrush}"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-6,6,0">
-                        <TextBlock.Effect><DropShadowEffect x:Name="Glow" Color="#FFC94A" BlurRadius="12" ShadowDepth="0" Opacity="0.8"/></TextBlock.Effect>
-                    </TextBlock>
+                    <Image Source="logo.png" Width="124" Height="124" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Image.Effect><DropShadowEffect x:Name="Glow" Color="#FFC94A" BlurRadius="12" ShadowDepth="0" Opacity="0.8"/></Image.Effect>
+                    </Image>
                 </Grid>
                 <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Center">
                     <TextBlock Text="ERO DRIVER PRO" FontSize="26" FontWeight="Black" FontStyle="Italic" Foreground="{StaticResource GoldBrush}" HorizontalAlignment="Center"/>

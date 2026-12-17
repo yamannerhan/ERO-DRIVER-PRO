@@ -39,6 +39,23 @@ jobs:
         run: |
           Move-Item artifacts/setup/EroDriverProSetup.exe artifacts/ERO-DRIVER-PRO-Setup.exe
           (Get-FileHash artifacts/ERO-DRIVER-PRO-Setup.exe -Algorithm SHA256).Hash | Out-File artifacts/ERO-DRIVER-PRO-Setup.exe.sha256
+      - name: Açılış testi (Setup ve uygulama gerçekten açılıyor mu?)
+        shell: pwsh
+        run: |
+          function Smoke($exe, $name) {
+            Remove-Item "$env:TEMP\ERO-DRIVER-PRO-*hata.txt" -ErrorAction SilentlyContinue
+            $p = Start-Process $exe -PassThru
+            Start-Sleep -Seconds 10
+            $p.Refresh()
+            $crash = Get-ChildItem "$env:TEMP\ERO-DRIVER-PRO-*hata.txt" -ErrorAction SilentlyContinue
+            if ($crash) { Get-Content $crash.FullName | Write-Host; throw "$name açılışta hata verdi." }
+            if ($p.HasExited) { throw "$name açılışta kapandı (çıkış kodu $($p.ExitCode))." }
+            if ($p.MainWindowHandle -eq 0) { Write-Warning "$name çalışıyor ama pencere tanıtıcısı okunamadı (oturum etkileşimsiz olabilir)." }
+            else { Write-Host "$name penceresi açıldı." }
+            Stop-Process -Id $p.Id -Force
+          }
+          Smoke "artifacts/ERO-DRIVER-PRO-Setup.exe" "Setup"
+          Smoke "artifacts/publish/EroDriverPro.exe" "Uygulama"
       - uses: actions/upload-artifact@v4
         with:
           name: ERO-DRIVER-PRO-test-build

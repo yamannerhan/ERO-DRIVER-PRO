@@ -30,9 +30,7 @@
                     <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="E" FontSize="46" FontWeight="Black" FontStyle="Italic" Foreground="{StaticResource GoldBrush}" Margin="0,-6,12,0">
-                        <TextBlock.Effect><DropShadowEffect Color="#FFC94A" BlurRadius="14" ShadowDepth="0" Opacity="0.7"/></TextBlock.Effect>
-                    </TextBlock>
+                    <Image Source="logo.png" Width="52" Height="52" Margin="0,0,12,0"/>
                     <StackPanel VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="ERO DRIVER PRO" FontSize="28" FontWeight="Black" FontStyle="Italic" Foreground="{StaticResource GoldBrush}"/>

@@ -49,6 +49,7 @@
     <Duration x:Key="FastDur">0:0:0.18</Duration>
     <Duration x:Key="PageDur">0:0:0.35</Duration>
     <sys:Double x:Key="SpinTo">360</sys:Double>
+    <sys:Double x:Key="PulseTo">0.25</sys:Double>
     <sys:Double x:Key="StripeTo">16</sys:Double>
 
     <!-- Kart -->
@@ -60,17 +61,16 @@
         <Setter Property="Padding" Value="14"/>
     </Style>
 
-    <!-- Sayfa geçişi -->
+    <!-- Sayfa geçişi (Style içindeki Freezable animasyonlanamaz; bu yüzden Opacity + Margin) -->
     <Style x:Key="Page" TargetType="UserControl">
-        <Setter Property="RenderTransform"><Setter.Value><TranslateTransform/></Setter.Value></Setter>
         <Style.Triggers>
             <EventTrigger RoutedEvent="Loaded">
                 <BeginStoryboard>
                     <Storyboard>
                         <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="{StaticResource PageDur}"/>
-                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="14" To="0" Duration="{StaticResource PageDur}">
-                            <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
-                        </DoubleAnimation>
+                        <ThicknessAnimation Storyboard.TargetProperty="Margin" From="0,14,0,-14" To="0,0,0,0" Duration="{StaticResource PageDur}">
+                            <ThicknessAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></ThicknessAnimation.EasingFunction>
+                        </ThicknessAnimation>
                     </Storyboard>
                 </BeginStoryboard>
             </EventTrigger>
@@ -230,7 +230,6 @@
         <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
         <Setter Property="HorizontalAlignment" Value="Center"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding State}" Value="Done">
                 <Setter Property="Text" Value="✔"/><Setter Property="Foreground" Value="{StaticResource GreenBrush}"/>
@@ -243,13 +242,12 @@
             <DataTrigger Binding="{Binding State}" Value="Running">
                 <Setter Property="Text" Value="⟳"/>
                 <Setter Property="Foreground" Value="{StaticResource GoldTextBrush}"/>
-                <Setter Property="RenderTransform"><Setter.Value><RotateTransform/></Setter.Value></Setter>
                 <DataTrigger.EnterActions>
-                    <BeginStoryboard x:Name="spin"><Storyboard>
-                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)" From="0" To="{StaticResource SpinTo}" Duration="0:0:1.1" RepeatBehavior="Forever"/>
+                    <BeginStoryboard x:Name="pulse"><Storyboard>
+                        <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="{StaticResource PulseTo}" Duration="0:0:0.7" AutoReverse="True" RepeatBehavior="Forever"/>
                     </Storyboard></BeginStoryboard>
                 </DataTrigger.EnterActions>
-                <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="spin"/></DataTrigger.ExitActions>
+                <DataTrigger.ExitActions><StopStoryboard BeginStoryboardName="pulse"/></DataTrigger.ExitActions>
             </DataTrigger>
         </Style.Triggers>
     </Style>

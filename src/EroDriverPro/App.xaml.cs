@@ -23,6 +23,7 @@ public partial class App : Application
             Resources["FastDur"] = new Duration(TimeSpan.Zero);
             Resources["PageDur"] = new Duration(TimeSpan.Zero);
             Resources["SpinTo"] = 0.0;
+            Resources["PulseTo"] = 1.0;
             Resources["StripeTo"] = 0.0;
         }
 
