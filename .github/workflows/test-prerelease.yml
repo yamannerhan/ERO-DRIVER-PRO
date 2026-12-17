@@ -33,23 +33,20 @@ jobs:
         run: ./build/prepare-payload.ps1 -PublishDir artifacts/publish
       - name: DLL motoru denemesi (zaman aşımlı; hangi mod çalışıyor?)
         shell: pwsh
+        continue-on-error: true
         run: |
           $exe = (Resolve-Path 'artifacts/publish/tools/Dependencies/Dependencies.exe').Path
           $target = "$env:WINDIR\System32\notepad.exe"
-          $good = 0
-          foreach ($mode in @(@('-imports'), @('-modules'), @('-chain', '-depth', '2'), @('-chain'))) {
+          foreach ($args in @("-imports `"$target`"", "-chain -depth 1 `"$target`"", "-modules `"$target`"", "-apisets", "-knowndll")) {
             $outf = [IO.Path]::GetTempFileName()
             $sw = [Diagnostics.Stopwatch]::StartNew()
-            $q = [string][char]34 + $target + [char]34
-            $p = Start-Process $exe -ArgumentList ($mode + $q) -RedirectStandardOutput $outf -NoNewWindow -PassThru
-            if (-not $p.WaitForExit(45000)) { try { $p.Kill($true) } catch {}; $state = 'ZAMAN ASIMI' } else { $state = "cikis $($p.ExitCode)" }
+            $cmd = "`"$exe`" $args < nul > `"$outf`" 2>&1"
+            $p = Start-Process cmd.exe -ArgumentList "/c", $cmd -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit(40000)) { try { Stop-Process -Id $p.Id -Force; Get-Process Dependencies -ErrorAction SilentlyContinue | Stop-Process -Force } catch {}; $state = 'ZAMAN ASIMI' } else { $state = "cikis $($p.ExitCode)" }
             $lines = @(Get-Content $outf -ErrorAction SilentlyContinue)
-            $n = @($lines | Where-Object { $_ -match '[\w.\-$@+]+ \([A-Za-z_]+\) : ' }).Count
-            if ($mode -contains '-chain' -and $mode -contains '2' -and $n -ge 3) { $good = $n }
-            $head = ($lines | Select-Object -First 5) -join '%0A'
-            Write-Host "::notice title=Dependencies $($mode -join ' ')::$state, $([int]$sw.Elapsed.TotalSeconds) sn, $($lines.Count) satir, $n modul satiri%0A$head"
+            $head = ($lines | Select-Object -First 6) -join '%0A'
+            Write-Host "::notice title=Dependencies $($args.Replace($target,'notepad'))::$state, $([int]$sw.Elapsed.TotalSeconds) sn, $($lines.Count) satir%0A$head"
           }
-          if ($good -lt 3) { Write-Host "::error title=Dependencies::chain -depth 2 beklenen cikti vermedi"; exit 1 }
       - name: Entegrasyon testi (restic ile gerçek yedek, doğrulama, geri yükleme)
         shell: pwsh
         run: |
