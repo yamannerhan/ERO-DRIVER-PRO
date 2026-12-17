@@ -70,31 +70,11 @@ public sealed class DllScanner
         return new DllScanSummary(files.Count, problems, healthy, sw.Elapsed, all, errors.ToList(), capped);
     }
 
-    private Task<HashSet<string>?>? _apiTask;
-    private readonly object _apiLock = new();
-
-    private Task<HashSet<string>?> ApiSetsAsync()
-    {
-        lock (_apiLock) return _apiTask ??= LoadApiSetsAsync();
-    }
-
-    private static async Task<HashSet<string>?> LoadApiSetsAsync()
-    {
-        try
-        {
-            var lines = await RunEngineAsync(new[] { "-apisets" }, 40, CancellationToken.None);
-            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var l in lines) foreach (Match m in Regex.Matches(l, @"(?:api|ext)-ms-[\w\-.]+?(?=\.dll|\s|$|""|,)", RegexOptions.IgnoreCase)) set.Add(m.Value.ToLowerInvariant());
-            return set.Count >= 100 ? set : null;   // okunamazsa API set denetimi yapılmaz (yanlış alarm üretmemek için)
-        }
-        catch { return null; }
-    }
-
     private async Task AnalyzeOneAsync(string file, ConcurrentBag<DllFinding> bag, ConcurrentBag<string> errors, CancellationToken ct)
     {
         if (!PeReader.TryRead(file, out var rootInfo)) { errors.Add($"{file}: geçerli bir EXE/DLL (PE) dosyası değil."); return; }
-        var apiSets = await ApiSetsAsync();
-        var resolver = new DllResolver(apiSets);
+        // API set adları (api-ms-*, ext-ms-*) Windows'ta sanaldır; dosya olarak aranmaz ve eksik sayılmaz (yanlış alarmı önlemek için).
+        var resolver = new DllResolver(null);
 
         // 1) Dependencies motoru: kök dosyanın içe aktarılan modülleri (birincil kaynak)
         var rootImports = new List<PeImport>();
