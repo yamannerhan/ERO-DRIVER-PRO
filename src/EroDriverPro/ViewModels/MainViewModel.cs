@@ -31,6 +31,9 @@ public sealed class MainViewModel : ObservableObject
         _pages["dashboard"] = dashboard;
         _pages["scan"] = scanVm;
         _pages["drivers"] = DriverVm;
+        _pages["dll"] = new DllCenterViewModel();
+        _pages["eroai-apk"] = new EroAiViewModel(true);
+        _pages["eroai-pc"] = new EroAiViewModel(false);
         ScanVm = scanVm;
 
         (string key, string title, string icon, string phase, string desc)[] defs =
@@ -51,7 +54,7 @@ public sealed class MainViewModel : ObservableObject
         foreach (var d in defs)
         {
             NavItems.Add(new NavItem(d.key, d.title, d.icon));
-            if (d.key != "drivers") _pages[d.key] = new PlaceholderViewModel(d.title, d.icon, d.phase, d.desc);
+            if (d.key is not ("drivers" or "dll" or "eroai-apk" or "eroai-pc")) _pages[d.key] = new PlaceholderViewModel(d.title, d.icon, d.phase, d.desc);
         }
         foreach (var n in NavItems) n.OnSelected = Navigate;
         NavigateCommand = new RelayCommand(k => Navigate((string)k!));

@@ -1,0 +1,38 @@
+{
+  "apk": {
+    "file": "EROAI.apk",
+    "sha256": "B0191F0CA7D56E4FF5B94985325002248221C904A8F889746A860CF056AC0831",
+    "size": 8374813,
+    "package": "com.erhanyaman.sari",
+    "appName": "EROAİ",
+    "versionName": "1.0.57",
+    "versionCode": 57,
+    "minSdk": 26,
+    "targetSdk": 35,
+    "signed": true,
+    "permissions": [
+      "Mikrofon (ses kaydı)",
+      "Rehber okuma",
+      "Arama kaydı okuma",
+      "Arama yapma ve gelen aramayı cevaplama",
+      "Konum (yaklaşık ve kesin)",
+      "Bildirimleri okuma (Bildirim dinleyici hizmeti)",
+      "Erişilebilirlik hizmeti",
+      "Uygulama kullanım istatistikleri",
+      "Paket (APK) yükleme isteği",
+      "Açılışta otomatik başlama",
+      "Arka plan işlemlerini sonlandırma",
+      "Pil optimizasyonu muafiyeti isteme",
+      "Bluetooth ve Wi-Fi durumu",
+      "Ön plan hizmetleri (mikrofon, medya)",
+      "Titreşim ve bildirim gönderme"
+    ]
+  },
+  "pc": {
+    "file": "EROAI_Kurulum.exe",
+    "sha256": "FDCF23915660BA5BAF96860252E20953E3001E0CC2A71CDA1AA394F40D70BBB5",
+    "size": 3988480,
+    "signed": false,
+    "architecture": "x64"
+  }
+}

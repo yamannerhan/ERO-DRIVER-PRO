@@ -17,3 +17,17 @@ Test projesi: xunit (Apache-2.0), Microsoft.NET.Test.Sdk (MIT).
 | winget-cli | MIT | Sistemdeki winget çağrılır |
 
 Lisans bilgileri kaynak arşivindeki README_TR.md'den alınmıştır; entegrasyondan önce her depoda yeniden doğrulanmalıdır.
+
+## Pakete dahil edilen üçüncü taraf bileşenler (Aşama 3)
+
+### Dependencies — lucasg/Dependencies v1.11.1
+- Lisans: MIT (metin: `tools/Dependencies/LICENSE.md`, kaynak: `third_party/Dependencies-LICENSE.md`)
+- Kullanım: DLL Merkezi'nin bağımlılık analiz motoru; ayrı bir süreç olarak (`Dependencies.exe -chain`) çalıştırılır.
+- Kaynak: https://github.com/lucasg/Dependencies — arşiv derleme sırasında resmî sürümden indirilir ve SHA-256 ile doğrulanır
+  (`7D22DC00F1C09FD4415D48AD74D1CF801893E83B9A39944B0FCE6DEA7CEAEA99`).
+- Arşivle birlikte gelen bileşenler: Mono.Cecil (MIT), Newtonsoft.Json (MIT), NDesk.Options (MIT/X11), Dragablz (MIT),
+  ClrPhlib, Microsoft dbghelp.dll ve Visual C++ çalışma zamanı DLL'leri (Microsoft yeniden dağıtılabilir dosyaları).
+
+### EROAI APK ve EROAI PC Asistanı
+- Proje sahibinin kendi ürünleridir (`assets/eroai/`). Bütünlükleri `manifest.json` içindeki SHA-256 değerleriyle doğrulanır.
+- `EROAI_Kurulum.exe` dijital olarak imzalı değildir.

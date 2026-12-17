@@ -29,6 +29,19 @@ jobs:
           if ($out -match 'has the following vulnerable packages') { throw 'Açıklı bağımlılık bulundu.' }
       - name: Uygulamayı yayımla (self-contained)
         run: dotnet publish src/EroDriverPro/EroDriverPro.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ env.VER }} -o artifacts/publish
+      - name: Yükü hazırla (EROAI dosyaları + DLL motoru + lisanslar)
+        shell: pwsh
+        run: ./build/prepare-payload.ps1 -PublishDir artifacts/publish
+      - name: DLL motoru denemesi (Dependencies çalışıyor ve çıktısı ayrıştırılabiliyor mu?)
+        shell: pwsh
+        run: |
+          $exe = 'artifacts/publish/tools/Dependencies/Dependencies.exe'
+          $out = & $exe -chain "$env:WINDIR\System32\notepad.exe" 2>&1 | Out-String
+          $lines = $out -split "`r?`n"
+          $hits = @($lines | Where-Object { $_ -match '[\w.\-$@+]+ \([A-Za-z_]+\) : ' })
+          $sample = ($lines | Select-Object -First 10) -join '%0A'
+          Write-Host "::notice title=Dependencies çıktısı ($($hits.Count) modül satırı)::$sample"
+          if ($hits.Count -lt 3) { Write-Host "::error title=Dependencies::Çıktı ayrıştırılamadı"; exit 1 }
       - name: Kurulum paketini hazırla (payload.zip)
         shell: pwsh
         run: Compress-Archive -Path artifacts/publish/* -DestinationPath artifacts/payload.zip -CompressionLevel Optimal
@@ -67,6 +80,9 @@ jobs:
           Smoke "artifacts/publish/EroDriverPro.exe" "Uygulama"
           Smoke "artifacts/publish/EroDriverPro.exe" "Sürücü Merkezi sayfası" "--open=drivers"
           Smoke "artifacts/publish/EroDriverPro.exe" "Tarama sayfası" "--open=scan"
+          Smoke "artifacts/publish/EroDriverPro.exe" "DLL Merkezi sayfası" "--open=dll"
+          Smoke "artifacts/publish/EroDriverPro.exe" "EROAI APK sayfası" "--open=eroai-apk"
+          Smoke "artifacts/publish/EroDriverPro.exe" "EROAI PC sayfası" "--open=eroai-pc"
       - uses: actions/upload-artifact@v4
         with:
           name: ERO-DRIVER-PRO-test-build

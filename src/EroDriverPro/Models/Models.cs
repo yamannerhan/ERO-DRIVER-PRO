@@ -53,3 +53,38 @@ public sealed record ScanResult(
 }
 
 public sealed record ScanProgress(int Stage, ItemState State, double Overall, long Items, double ItemsPerSecond, TimeSpan? Remaining);
+
+// ---------------- DLL Merkezi ----------------
+public enum DllCategory { MissingDll, BrokenDependency, ArchMismatch, RuntimeMissing, SystemFileError, Healthy }
+public enum Severity { Info, Low, Medium, High }
+
+public sealed record DllFinding(string FileName, string FullPath, DllCategory Category, Severity Severity,
+    string Detail, string Recommendation, string AffectedApp)
+{
+    public string CategoryText => Category switch
+    {
+        DllCategory.MissingDll => "Eksik DLL",
+        DllCategory.BrokenDependency => "Bozuk bağımlılık",
+        DllCategory.ArchMismatch => "Mimari uyumsuzluğu",
+        DllCategory.RuntimeMissing => "Runtime eksikliği",
+        DllCategory.SystemFileError => "Windows sistem dosyası hatası",
+        _ => "Sorunsuz"
+    };
+    public string SeverityText => Severity switch
+    {
+        Severity.High => "Yüksek", Severity.Medium => "Orta", Severity.Low => "Düşük", _ => "Bilgi"
+    };
+}
+
+public sealed record DllProgress(int Done, int Total, string Current);
+public sealed record DepModule(string Name, string Strategy, string Path);
+public sealed record DllScanSummary(int FilesScanned, int Problems, int Healthy, TimeSpan Duration,
+    IReadOnlyList<DllFinding> Findings, IReadOnlyList<string> Errors, bool Capped);
+
+public enum PeMachine { Unknown, X86, X64, Arm64, Other }
+public sealed record PeInfo(PeMachine Machine, bool IsDll)
+{
+    public string MachineText => Machine switch { PeMachine.X86 => "x86 (32-bit)", PeMachine.X64 => "x64 (64-bit)", PeMachine.Arm64 => "ARM64", _ => "bilinmiyor" };
+}
+
+public sealed record RuntimeFamily(string Name, string Arch, bool Recommended, bool Installed, string Version, string? DownloadUrl);

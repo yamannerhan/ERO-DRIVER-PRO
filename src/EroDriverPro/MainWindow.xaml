@@ -14,6 +14,8 @@
         <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:ScanViewModel}"><v:ScanView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:DriverCenterViewModel}"><v:DriverCenterView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DllCenterViewModel}"><v:DllCenterView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:EroAiViewModel}"><v:EroAiView/></DataTemplate>
         <DataTemplate DataType="{x:Type vm:PlaceholderViewModel}"><v:PlaceholderView/></DataTemplate>
     </Window.Resources>
 
