@@ -26,7 +26,9 @@ jobs:
           $out = dotnet test tests/EroDriverPro.Tests/EroDriverPro.Tests.csproj -c Release 2>&1 | Out-String
           Write-Host $out
           if ($LASTEXITCODE -ne 0) {
-            $fail = ($out -split "`r?`n" | Where-Object { $_ -match 'Failed |Assert|Expected|Actual|Exception|error ' } | Select-Object -First 20) -join '%0A'
+            $l = $out -split "`r?`n"; $acc = @()
+            for ($i = 0; $i -lt $l.Count; $i++) { if ($l[$i] -match '^\s*Failed |error ') { $acc += $l[$i..([Math]::Min($i + 6, $l.Count - 1))] } }
+            $fail = ($acc | Select-Object -First 40) -join '%0A'
             Write-Host "::error title=Test hataları::$fail"
             exit 1
           }
