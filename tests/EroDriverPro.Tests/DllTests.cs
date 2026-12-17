@@ -55,7 +55,7 @@ public class DllTests
         if (!File.Exists(dotnet)) return;   // yalnızca dotnet kurulu makinelerde
         var r = AuthenticodeVerifier.Verify(dotnet);
         Assert.True(r.Valid, r.Message);
-        Assert.Contains("Microsoft", r.Signer);
+        Assert.True(r.Signer.Contains("Microsoft"), "Imzalayan=[" + r.Signer + "] Mesaj=[" + r.Message + "]");
     }
 
     [Fact]
